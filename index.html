@@ -139,6 +139,10 @@ release design</textarea>
 <li><b>Cost:</b> free, MIT licence. There is no cost-saving figure on this page because we have not measured one for your loop; the real-run section shows how to measure your own.</li>
 <li><b>The fingerprint is your choice, and it matters.</b> Too strict (an exact file hash) and every pass looks new; too loose and different results look the same. The real run above shows both: by exact code, 0 repeats; by public shape, 11.</li>
 <li><b>The score is your choice too.</b> CycleGuard trusts the number you give it. A score that can be gamed will be gamed.</li>
+<li><b>Noisy scores.</b> If re-running the very same pass gives slightly different numbers, set "smallest gain that counts" to that spread. Measure it once: run one pass twice and take the difference. Below that margin a new result is a stall, not progress, so noise cannot pass as improvement.</li>
+<li><b>Where it can be wrong.</b> A false <i>spiral</i> happens only if your margin is smaller than your noise (fix: raise it). A missed <i>orbit</i> happens when two results are really the same but their fingerprints differ (fix: fingerprint what matters, for example the list of passing tests rather than the raw file). CycleGuard matches fingerprints exactly; it never guesses at "nearly the same".</li>
+<li><b>Scale.</b> Up to 10,000 passes per check, in one pass over the list; 10,000 passes take about 20 milliseconds in the test suite. Each pass is two values, so large models or complex agents cost nothing extra here: you fingerprint them, CycleGuard reads the fingerprint.</li>
+<li><b>How to check it on your own loop before trusting it.</b> Run it over a stretch of past passes you already understand, and compare its verdicts with what your team knows happened. Then hand-check every pass it calls an orbit. The real run above is that exercise, done in public.</li>
 <li><b>Support:</b> it is a small open kernel; issues and questions go on the <a href="https://github.com/sjgant80-hub/kar-cycleguard">public repository</a>.</li>
 </ul>
 
