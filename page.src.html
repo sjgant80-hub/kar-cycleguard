@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CycleGuard: did it get better, or go round in a circle?</title>
+<meta name="description" content="CycleGuard checks any repeated piece of work (a retrain, an agent loop, a sprint of fixes) and tells you, pass by pass, whether it really improved or came back to where it had already been. Free, MIT, runs in your browser.">
+<style>
+:root{--ink:#16202a;--muted:#5a6774;--bg:#fbfaf7;--card:#fff;--line:#e2ded5;--accent:#1d5fa8;--spiral:#1f7a3f;--orbit:#b3261e;--stall:#8a6d00;--regress:#7a3fa0;--start:#5a6774}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:920px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:2rem;line-height:1.2;margin:.4em 0 .2em}
+h2{font-size:1.35rem;margin:2.2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.4em 0 .3em}
+p,li{max-width:72ch}
+a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.92rem;margin:10px 0 0}
+.lede{font-size:1.12rem;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+label{font-weight:600;display:block;margin:.6em 0 .2em}
+textarea,input{width:100%;font:14px/1.4 ui-monospace,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]{width:9em}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;margin:8px 6px 0 0}
+button.ghost{background:#fff;color:var(--accent)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.verdict{font-size:1.25rem;font-weight:700;padding:10px 14px;border-radius:8px;margin-top:12px;color:#fff}
+.k-spiral{background:var(--spiral)}.k-orbit{background:var(--orbit)}.k-stall{background:var(--stall)}.k-regress{background:var(--regress)}.k-start{background:var(--start)}.k-bad{background:#444}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:10px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;color:#fff;font-size:.82rem;font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.dot{width:20px;height:20px;border-radius:4px;display:inline-block}
+.legend span{margin-right:12px;font-size:.88rem;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.muted{color:var(--muted)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:#f0ede6;padding:1px 4px;border-radius:4px}
+pre{background:#f0ede6;padding:10px;border-radius:6px;overflow:auto;font-size:.85rem}
+svg text{font:13px system-ui,sans-serif;fill:var(--ink)}
+footer{margin-top:3em;font-size:.88rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<p class="muted">A free tool by Kar · MIT licence · runs entirely in your browser, nothing is sent anywhere</p>
+<h1>CycleGuard: did it get better, or did it go round in a circle?</h1>
+<p class="lede">Any work you repeat (retraining a model, an AI agent improving its own code, a team's weekly fixes) can look busy and still go nowhere. CycleGuard reads the passes one by one and tells you, for each, whether it <b>really improved</b>, <b>came back to a place it had already been</b>, <b>stood still</b>, or <b>got worse</b>. It judges what each pass <i>left behind</i>, never what it <i>said</i> it was trying to do.</p>
+<nav aria-label="On this page"><a href="#try">Try it</a><a href="#start">Start here</a><a href="#how">How it works</a><a href="#real">A real run</a><a href="#graph">Loops in a plan</a><a href="#blueprint">Blueprint</a><a href="#adopt">Using it at work</a><a href="#paper">The short paper</a></nav>
+
+<h2 id="try">Try it</h2>
+<div class="card">
+<p>One pass per line: a <b>state</b> (anything that fingerprints the result: a file hash, a version, a test summary) then a <b>score</b> (a number where higher is better). Or load an example.</p>
+<button class="ghost" data-ex="spiral">Example: real progress</button>
+<button class="ghost" data-ex="orbit">Example: busy, going in circles</button>
+<button class="ghost" data-ex="stall">Example: new work, no gain</button>
+<label for="passes">Passes (state score)</label>
+<textarea id="passes" rows="7" spellcheck="false"></textarea>
+<label for="mingain">Smallest gain that counts (0 = any gain)</label>
+<input id="mingain" type="number" min="0" step="any" value="0">
+<div><button id="run">Check the passes</button></div>
+<div id="out" aria-live="polite"></div>
+</div>
+
+<h2 id="start">Start here</h2>
+<ol>
+<li><b>Pick a fingerprint.</b> Something that is the same when the result is the same: a hash of the output file, the model's version string, the list of tests that pass. Not the commit message, not the plan.</li>
+<li><b>Pick a score.</b> One number you trust, higher is better: accuracy on held-back cases, mutants killed, tickets closed that stayed closed. A pass/fail score works, but it can only ever show one improvement (see the real run below).</li>
+<li><b>List your passes in order</b> in the box above, one per line, and press <b>Check the passes</b>.</li>
+<li><b>Read the last verdict.</b> Only <span class="pill k-spiral">spiral</span> means the latest pass landed something better. Anything else means stop and look before you call it done.</li>
+<li><b>Put it in your pipeline.</b> Copy <a href="kernel.mjs">kernel.mjs</a> (one file, no dependencies) and call <code>orbitGuard(passes, {minGain})</code>; fail the build unless <code>landed</code> is true.</li>
+</ol>
+
+<h2 id="how">How it works</h2>
+<p>Each pass after the first gets exactly one of four verdicts. The order of the checks matters: a return to an old place is caught first, whatever its score says.</p>
+<svg viewBox="0 0 860 250" role="img" aria-label="Decision flow: has this state been seen before? yes means orbit. If not, compare score with the best so far: above best plus the smallest gain is spiral, below best minus it is regress, otherwise stall." style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px">
+<rect x="20" y="95" width="150" height="60" rx="8" fill="#eef3fa" stroke="#1d5fa8"/><text x="95" y="122" text-anchor="middle">a new pass</text><text x="95" y="140" text-anchor="middle">(state, score)</text>
+<line x1="170" y1="125" x2="215" y2="125" stroke="#16202a" marker-end="url(#a)"/>
+<rect x="215" y="95" width="190" height="60" rx="8" fill="#fff" stroke="#16202a"/><text x="310" y="122" text-anchor="middle">state seen before?</text><text x="310" y="140" text-anchor="middle" class="muted">(any earlier pass)</text>
+<line x1="310" y1="95" x2="310" y2="50" stroke="#16202a" marker-end="url(#a)"/><text x="318" y="75">yes</text>
+<rect x="250" y="12" width="120" height="38" rx="8" fill="#b3261e"/><text x="310" y="36" text-anchor="middle" style="fill:#fff;font-weight:700">ORBIT</text>
+<line x1="405" y1="125" x2="455" y2="125" stroke="#16202a" marker-end="url(#a)"/><text x="415" y="117">no</text>
+<rect x="455" y="95" width="200" height="60" rx="8" fill="#fff" stroke="#16202a"/><text x="555" y="122" text-anchor="middle">gain = score − best</text><text x="555" y="140" text-anchor="middle">so far</text>
+<line x1="655" y1="110" x2="700" y2="45" stroke="#16202a" marker-end="url(#a)"/><rect x="700" y="20" width="140" height="38" rx="8" fill="#1f7a3f"/><text x="770" y="44" text-anchor="middle" style="fill:#fff;font-weight:700">SPIRAL</text><text x="610" y="70">gain &gt; min</text>
+<line x1="655" y1="125" x2="700" y2="125" stroke="#16202a" marker-end="url(#a)"/><rect x="700" y="106" width="140" height="38" rx="8" fill="#8a6d00"/><text x="770" y="130" text-anchor="middle" style="fill:#fff;font-weight:700">STALL</text>
+<line x1="655" y1="140" x2="700" y2="205" stroke="#16202a" marker-end="url(#a)"/><rect x="700" y="192" width="140" height="38" rx="8" fill="#7a3fa0"/><text x="770" y="216" text-anchor="middle" style="fill:#fff;font-weight:700">REGRESS</text><text x="585" y="200">gain &lt; −min</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#16202a"/></marker></defs>
+</svg>
+<ul>
+<li><b>Best so far</b> only moves on a spiral. A pass that returns to an old state with a higher number does not count: the same result scored twice is noise in the scoring, not progress.</li>
+<li><b>The loop itself.</b> CycleGuard also draws the path between states as a graph and runs a standard cycle check on it (Kahn's method). Every state that sits on a loop is listed, so you can see the whole circle, not just the pass that closed it.</li>
+<li><b>Bad input never crashes it.</b> Wrong types, empty lists, a negative minimum: you get a plain reason back, never an exception. That is tested, including with junk input.</li>
+</ul>
+
+<h2 id="real">A real run: 39 nights on one idea</h2>
+<div class="card">
+<p>Kar runs an overnight loop that dreams up a small piece of code, writes it, and puts it through a mutation test. Between 16 November and 5 December 2026 it came back to one idea, a colour-gradient helper, <b>39 times</b>. <b id="r-clean"></b> of those attempts passed their test, and the loop wrote itself a "learned" note 29 times. Did it get better?</p>
+<p>Below, each square is one attempt, judged live on this page by the same code you can download. The state is the attempt's <b>public shape</b> (the functions it offers); the score is 1 if it passed its test, else 0.</p>
+<div class="legend"><span><i class="dot k-start"></i> first</span><span><i class="dot k-spiral"></i> spiral</span><span><i class="dot k-orbit"></i> orbit</span><span><i class="dot k-stall"></i> stall</span><span><i class="dot k-regress"></i> regress</span></div>
+<div class="dots" id="r-dots" role="img" aria-label="39 attempts coloured by verdict"></div>
+<p id="r-sum"></p>
+<p><b>What this says.</b> After the second attempt nothing beat the best. Eleven times the loop produced a shape it had already tried, under a new name for the same intent. That is the failure this tool exists to catch: the notes said "learned", the results said "same place". Two lessons for anyone running such a loop: judge by the result, not the note; and use a score that <i>can</i> rise, because pass/fail cannot show any gain after the first pass.</p>
+<details><summary>Show every attempt</summary><table id="r-table"><thead><tr><th>#</th><th>date</th><th>shape</th><th>passed</th><th>verdict</th></tr></thead><tbody></tbody></table></details>
+<p class="muted">Data: <a href="trace-real.json">trace-real.json</a>, taken from Kar's own sandbox records; code fingerprints are shortened hashes.</p>
+</div>
+
+<h2 id="graph">Loops in a plan or a dependency list</h2>
+<div class="card">
+<p>The same kernel checks a plan, a build order or a set of dependencies for loops. One <code>from to</code> pair per line. If there is no loop you get a safe order to do things in.</p>
+<label for="edges">Steps (from to)</label>
+<textarea id="edges" rows="5" spellcheck="false">design build
+build test
+test release
+release design</textarea>
+<div><button id="grun">Check for loops</button></div>
+<div id="gout" aria-live="polite"></div>
+</div>
+
+<h2 id="blueprint">Blueprint: how it is built</h2>
+<div class="grid">
+<div class="card"><h3>The kernel</h3><p><a href="kernel.mjs">kernel.mjs</a>: two pure functions, no dependencies, no network. <code>cycleGuard(nodes, edges)</code> finds loops in a graph; <code>orbitGuard(passes, opts)</code> judges repeated work and reuses cycleGuard for the loop it draws.</p></div>
+<div class="card"><h3>The tests</h3><p><a href="kernel.test.mjs">23 tests</a>, including exact boundaries (a gain equal to the minimum is a stall), size limits and a junk-input sweep.</p></div>
+<div class="card"><h3>The proof the tests bite</h3><p>A mutation gate breaks the kernel on purpose, one small change at a time, and checks a test fails each time. Result: <b>41 of 41</b> broken versions caught. It re-runs on every change in public CI.</p></div>
+<div class="card"><h3>This page</h3><p>One HTML file that loads the same <code>kernel.mjs</code> the tests check. What you click here is the tested code, not a copy of it.</p></div>
+</div>
+
+<h2 id="adopt">Using it at work</h2>
+<p><b>What it does for you:</b> it stops a loop from being reported as progress when it is not. That matters most where work repeats automatically and nobody reads each pass.</p>
+<table>
+<tr><th>Who</th><th>What they get</th></tr>
+<tr><td>Leadership</td><td>"We iterated ten times" becomes "three passes improved, seven did not", with the evidence.</td></tr>
+<tr><td>Finance</td><td>Spend on retraining or agent runs that bought no gain is visible per pass, so it can be stopped.</td></tr>
+<tr><td>Engineering and data teams</td><td>A one-line check in CI: the pipeline fails unless the latest pass landed. No service to run.</td></tr>
+<tr><td>Security and compliance</td><td>Runs offline on your own machines; it reads only the fingerprints and scores you give it.</td></tr>
+</table>
+<h3>Rolling it out</h3>
+<ol><li>Start with one loop you already run (a nightly retrain, an agent that edits code).</li><li>Log a fingerprint and a score per pass. Most teams already have both.</li><li>Run CycleGuard over last month's passes. This usually tells you how much of the loop was circling.</li><li>Then wire it in as a gate on new passes.</li></ol>
+<h3>Straight answers</h3>
+<ul>
+<li><b>Cost:</b> free, MIT licence. There is no cost-saving figure on this page because we have not measured one for your loop; the real-run section shows how to measure your own.</li>
+<li><b>The fingerprint is your choice, and it matters.</b> Too strict (an exact file hash) and every pass looks new; too loose and different results look the same. The real run above shows both: by exact code, 0 repeats; by public shape, 11.</li>
+<li><b>The score is your choice too.</b> CycleGuard trusts the number you give it. A score that can be gamed will be gamed.</li>
+<li><b>Support:</b> it is a small open kernel; issues and questions go on the <a href="https://github.com/sjgant80-hub/kar-cycleguard">public repository</a>.</li>
+</ul>
+
+<h2 id="paper">The short paper</h2>
+<p><b>The problem.</b> Repeated work is usually judged by its own report: the commit message, the agent's summary, the "learned" note. Those describe intent. Two passes with different intents can leave exactly the same result, and a loop judged by intent can circle for weeks while every report reads as progress.</p>
+<p><b>The method.</b> Judge each pass by a fingerprint of what it left and a score of how good that is. A pass that lands on a fingerprint already seen is an orbit, whatever it claims. A new fingerprint counts as progress only if its score beats the best so far by a stated margin. The best moves only on progress, so a loop cannot ratchet itself forward by re-scoring an old result.</p>
+<p><b>The evidence.</b> On 39 real overnight attempts at one idea, the method found one improvement, eleven returns to old shapes, twenty stand-stills and six steps back, while the loop's own notes recorded 29 lessons learned.</p>
+<p><b>The limits.</b> The verdict is only as good as the fingerprint and the score. CycleGuard does not choose them for you; it makes the choice explicit and checks it the same way every time.</p>
+
+<footer>CycleGuard · by Kar · supplied by AI Native Solutions · MIT licence · <a href="https://github.com/sjgant80-hub/kar-cycleguard">source and tests</a></footer>
+</main>
+<script type="module">
+import { orbitGuard, cycleGuard } from './kernel.mjs';
+const TRACE = /*TRACE*/null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const WORD = { spiral: 'Spiral: this pass landed something better', orbit: 'Orbit: this pass came back to a place already visited', stall: 'Stall: new result, no real gain', regress: 'Regress: new result, worse than the best', start: 'Start: one pass, nothing to compare yet' };
+const EX = {
+  spiral: 'v1 0.61\nv2 0.66\nv3 0.70\nv4 0.74',
+  orbit: 'v1 0.61\nv2 0.66\nv3 0.64\nv2 0.67\nv3 0.65',
+  stall: 'v1 0.70\nv2 0.70\nv3 0.69\nv4 0.71',
+};
+function parsePasses(text) {
+  const out = [];
+  for (const [n, raw] of text.split('\n').entries()) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = line.match(/^(.*\S)\s+(-?[\d.]+(?:e-?\d+)?)$/i);
+    if (!m) return { err: `Line ${n + 1} needs a state and then a number: "${line}"` };
+    out.push({ state: m[1], score: Number(m[2]) });
+  }
+  return { passes: out };
+}
+function run() {
+  const p = parsePasses($('passes').value);
+  if (p.err) { $('out').innerHTML = `<div class="verdict k-bad">${esc(p.err)}</div>`; return; }
+  const mg = $('mingain').value === '' ? 0 : Number($('mingain').value);
+  const r = orbitGuard(p.passes, { minGain: mg });
+  if (!r.ok) { $('out').innerHTML = `<div class="verdict k-bad">Cannot check: ${esc(r.why)}</div>`; return; }
+  let rows = `<tr><td>1</td><td>${esc(p.passes[0].state)}</td><td>${p.passes[0].score}</td><td><span class="pill k-start">start</span></td><td></td></tr>`;
+  for (const s of r.steps) {
+    const note = s.kind === 'orbit' ? `same as pass ${s.sameAs + 1}` : `gain ${+s.gain.toFixed(6)} vs best`;
+    rows += `<tr><td>${s.i + 1}</td><td>${esc(p.passes[s.i].state)}</td><td>${p.passes[s.i].score}</td><td><span class="pill k-${s.kind}">${s.kind}</span></td><td>${note}</td></tr>`;
+  }
+  const loop = r.cycleStates.length ? `<p>States on a loop: <b>${r.cycleStates.map(esc).join(' → ')}</b></p>` : '';
+  $('out').innerHTML = `<div class="verdict k-${r.verdict}">${WORD[r.verdict]}</div><p>Best so far: pass ${r.best.i + 1} (score ${r.best.score}). ${r.landed ? 'The latest pass landed.' : 'The latest pass did not land.'}</p>${loop}<table><thead><tr><th>#</th><th>state</th><th>score</th><th>verdict</th><th>why</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+document.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => { $('passes').value = EX[b.dataset.ex]; $('mingain').value = 0; run(); }));
+$('run').addEventListener('click', run);
+$('passes').value = EX.orbit; run();
+
+function grun() {
+  const edges = []; const nodes = [];
+  for (const raw of $('edges').value.split('\n')) {
+    const parts = raw.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) continue;
+    if (parts.length !== 2) { $('gout').innerHTML = `<div class="verdict k-bad">Each line needs exactly two names: "${esc(raw.trim())}"</div>`; return; }
+    for (const x of parts) if (!nodes.includes(x)) nodes.push(x);
+    edges.push(parts);
+  }
+  const r = cycleGuard(nodes, edges);
+  if (!r.ok) { $('gout').innerHTML = `<div class="verdict k-bad">Cannot check: ${esc(r.why)}</div>`; return; }
+  $('gout').innerHTML = r.isDAG
+    ? `<div class="verdict k-spiral">No loop. A safe order: ${r.order.map(esc).join(' → ')}</div>`
+    : `<div class="verdict k-orbit">Loop found. Stuck on or behind it: ${r.cycleNodes.map(esc).join(', ')}</div>`;
+}
+$('grun').addEventListener('click', grun); grun();
+
+if (TRACE) {
+  const rows = TRACE.rows;
+  const r = orbitGuard(rows.map((x) => ({ state: x.surface, score: x.clean ? 1 : 0 })));
+  const kinds = ['start', ...r.steps.map((s) => s.kind)];
+  const c = kinds.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {});
+  $('r-clean').textContent = rows.filter((x) => x.clean).length;
+  $('r-dots').innerHTML = kinds.map((k, i) => `<span class="dot k-${k}" title="#${i + 1} ${esc(rows[i].at)}: ${k}"></span>`).join('');
+  $('r-sum').innerHTML = `Live verdicts: <b>${c.spiral || 0}</b> spiral, <b>${c.orbit || 0}</b> orbit, <b>${c.stall || 0}</b> stall, <b>${c.regress || 0}</b> regress. Best: attempt ${r.best.i + 1}. Shapes on a loop: ${r.cycleStates.length}. Final verdict: <b>${r.verdict}</b>.`;
+  $('r-table').querySelector('tbody').innerHTML = rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.at)}</td><td><code>${esc(x.surface)}</code></td><td>${x.clean ? 'yes' : 'no'}</td><td><span class="pill k-${kinds[i]}">${kinds[i]}</span></td></tr>`).join('');
+}
+</script>
+</body>
+</html>

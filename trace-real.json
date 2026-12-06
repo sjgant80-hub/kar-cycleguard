@@ -1,0 +1,278 @@
+{
+ "about": "39 overnight attempts by Kar's sandbox loop at one idea (ColorGradientOptimizer++), 16 Nov - 5 Dec 2026. src = first 8 hex of sha256 of the rendered kernel (whitespace-normalised); surface = its exported functions; clean = the mutation gate ended clean.",
+ "rows": [
+  {
+   "at": "2026-11-16",
+   "src": "0e4149dd",
+   "surface": "optimizeGradient(colors)",
+   "clean": false,
+   "gate": "tests failed"
+  },
+  {
+   "at": "2026-11-16",
+   "src": "792fa2cf",
+   "surface": "validateInput(input)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":5,\"total\":5}"
+  },
+  {
+   "at": "2026-11-17",
+   "src": "b1d5be00",
+   "surface": "optimizeGradient(startColor,endColor,steps)",
+   "clean": false,
+   "gate": "tests failed"
+  },
+  {
+   "at": "2026-11-17",
+   "src": "191f9993",
+   "surface": "optimizeColorGradient(colors)",
+   "clean": false,
+   "gate": "none"
+  },
+  {
+   "at": "2026-11-18",
+   "src": "151fa94d",
+   "surface": "validateInput(input)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":4,\"total\":4}"
+  },
+  {
+   "at": "2026-11-19",
+   "src": "f1ddbdb7",
+   "surface": "analyzeColorGradient(input),optimizeColorGradient(gradient)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":9,\"total\":9}"
+  },
+  {
+   "at": "2026-11-19",
+   "src": "40c800a7",
+   "surface": "optimizeGradient(colors)",
+   "clean": false,
+   "gate": "{\"clean\":false,\"killed\":0,\"total\":0}"
+  },
+  {
+   "at": "2026-11-20",
+   "src": "ee78f910",
+   "surface": "optimizeColorGradient(color1,color2)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":4,\"total\":4}"
+  },
+  {
+   "at": "2026-11-21",
+   "src": "7d488e28",
+   "surface": "computeHarmoniousGradient(colors)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":2,\"total\":2}"
+  },
+  {
+   "at": "2026-11-22",
+   "src": "3d5f9fef",
+   "surface": "validateColor(color)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":5,\"total\":5}"
+  },
+  {
+   "at": "2026-11-22",
+   "src": "04bd9bc3",
+   "surface": "optimizeGradient(inputs)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":3,\"total\":3}"
+  },
+  {
+   "at": "2026-11-22",
+   "src": "7aea6ae9",
+   "surface": "optimizeColorGradient(inputGradient)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":5,\"total\":5}"
+  },
+  {
+   "at": "2026-11-23",
+   "src": "223c7195",
+   "surface": "validateColor(color)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":13,\"total\":13}"
+  },
+  {
+   "at": "2026-11-23",
+   "src": "cac3b64d",
+   "surface": "computeHarmoniousGradient(colors),validateColor(color)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":3,\"total\":3}"
+  },
+  {
+   "at": "2026-11-23",
+   "src": "82243e1d",
+   "surface": "optimizeGradient(input)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":6,\"total\":6}"
+  },
+  {
+   "at": "2026-11-23",
+   "src": "311123a7",
+   "surface": "(none)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":13,\"total\":13}"
+  },
+  {
+   "at": "2026-11-23",
+   "src": "6a95022d",
+   "surface": "generateGradient(color1,color2,steps=100),generateGradients(color1,color2,steps=100)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":11,\"total\":11}"
+  },
+  {
+   "at": "2026-11-23",
+   "src": "e3b0c442",
+   "surface": "(none)",
+   "clean": false,
+   "gate": "none"
+  },
+  {
+   "at": "2026-11-24",
+   "src": "5a1152d0",
+   "surface": "computeGradient(color1,color2,steps=10),validateColor(color)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":4,\"total\":4}"
+  },
+  {
+   "at": "2026-11-24",
+   "src": "d15e7954",
+   "surface": "optimizeGradient(colors,steps)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":14,\"total\":14}"
+  },
+  {
+   "at": "2026-11-27",
+   "src": "a9916dd3",
+   "surface": "(none)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":13,\"total\":13}"
+  },
+  {
+   "at": "2026-11-27",
+   "src": "da446da0",
+   "surface": "optimizeColorGradient(colors,preferences)",
+   "clean": false,
+   "gate": "{\"clean\":false,\"killed\":12,\"total\":16}"
+  },
+  {
+   "at": "2026-11-28",
+   "src": "2dedf53b",
+   "surface": "isValidColor(color)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":10,\"total\":10}"
+  },
+  {
+   "at": "2026-11-28",
+   "src": "06e018f6",
+   "surface": "optimizeColorGradient(colors)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":3,\"total\":3}"
+  },
+  {
+   "at": "2026-11-28",
+   "src": "9d0fe916",
+   "surface": "getGradientColors(startColor,endColor,steps)",
+   "clean": false,
+   "gate": "tests failed"
+  },
+  {
+   "at": "2026-11-28",
+   "src": "1ad147e7",
+   "surface": "optimizeGradient(colors)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":11,\"total\":11}"
+  },
+  {
+   "at": "2026-11-29",
+   "src": "91e31c62",
+   "surface": "(none)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":5,\"total\":5}"
+  },
+  {
+   "at": "2026-11-30",
+   "src": "179bfed5",
+   "surface": "optimizeGradient(gradient)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":11,\"total\":11}"
+  },
+  {
+   "at": "2026-11-30",
+   "src": "aa849260",
+   "surface": "computeGradient(palette,steps),validatePalette(palette)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":13,\"total\":13}"
+  },
+  {
+   "at": "2026-11-30",
+   "src": "f129b5ad",
+   "surface": "optimizeColorGradient(colors)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":8,\"total\":8}"
+  },
+  {
+   "at": "2026-11-30",
+   "src": "de1ad084",
+   "surface": "optimizeGradient(colors),validateColor(color)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":4,\"total\":4}"
+  },
+  {
+   "at": "2026-11-30",
+   "src": "f29e6a5f",
+   "surface": "isValidColor(color)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":8,\"total\":8}"
+  },
+  {
+   "at": "2026-11-30",
+   "src": "b6d1d3d2",
+   "surface": "calculateColorDistance(color1,color2),getHarmoniousGradient(colors),validateInput(colors)",
+   "clean": false,
+   "gate": "tests failed"
+  },
+  {
+   "at": "2026-11-30",
+   "src": "c6eb93e9",
+   "surface": "validateColors(colors)",
+   "clean": false,
+   "gate": "none"
+  },
+  {
+   "at": "2026-12-02",
+   "src": "1aebd300",
+   "surface": "optimizeGradient(colors),validateInput(input)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":5,\"total\":5}"
+  },
+  {
+   "at": "2026-12-04",
+   "src": "0bd19310",
+   "surface": "optimizeGradient(colors),validateInput(colors)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":9,\"total\":9}"
+  },
+  {
+   "at": "2026-12-05",
+   "src": "9f3729b6",
+   "surface": "optimizeColorGradient(colors,steps)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":9,\"total\":9}"
+  },
+  {
+   "at": "2026-12-05",
+   "src": "5ae3511d",
+   "surface": "optimizeGradient(colors)",
+   "clean": false,
+   "gate": "tests failed"
+  },
+  {
+   "at": "2026-12-05",
+   "src": "000c7777",
+   "surface": "optimizeColorGradient(colors,maxSteps)",
+   "clean": true,
+   "gate": "{\"clean\":true,\"killed\":19,\"total\":19}"
+  }
+ ]
+}
